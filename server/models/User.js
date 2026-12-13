@@ -16,7 +16,11 @@ const userSchema = new mongoose.Schema(
     },
     passwordHash: {
       type: String,
-      required: true,
+      required: false,
+    },
+    googleUid: {
+      type: String,
+      sparse: true,
     },
     role: {
       type: String,

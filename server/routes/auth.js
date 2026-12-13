@@ -66,13 +66,93 @@ router.post('/login', async (req, res, next) => {
     }
 
     const user = await User.findOne({ email });
-    if (!user) {
+    if (!user || !user.passwordHash) {
       throw new AppError('Invalid email or password', 401);
     }
 
     const isMatch = await bcrypt.compare(password, user.passwordHash);
     if (!isMatch) {
       throw new AppError('Invalid email or password', 401);
+    }
+
+    const token = signToken(user._id);
+    res.json({ token, user: formatUser(user) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+let cachedCerts = null;
+let certsExpiresAt = 0;
+
+async function getFirebasePublicCerts() {
+  if (cachedCerts && Date.now() < certsExpiresAt) {
+    return cachedCerts;
+  }
+  const response = await fetch(
+    'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+  );
+  if (!response.ok) {
+    throw new AppError('Failed to fetch Firebase public keys', 502);
+  }
+  const cacheControl = response.headers.get('cache-control') || '';
+  const match = cacheControl.match(/max-age=(\d+)/);
+  const maxAgeMs = match ? Number(match[1]) * 1000 : 3600 * 1000;
+  cachedCerts = await response.json();
+  certsExpiresAt = Date.now() + maxAgeMs;
+  return cachedCerts;
+}
+
+async function verifyFirebaseToken(idToken) {
+  const projectId = process.env.FIREBASE_PROJECT_ID;
+  if (!projectId) {
+    throw new AppError('FIREBASE_PROJECT_ID is not configured', 500);
+  }
+
+  const decodedHeader = jwt.decode(idToken, { complete: true });
+  const kid = decodedHeader?.header?.kid;
+  if (!kid) {
+    throw new AppError('Invalid Google token', 401);
+  }
+
+  const certs = await getFirebasePublicCerts();
+  const cert = certs[kid];
+  if (!cert) {
+    throw new AppError('Invalid Google token key', 401);
+  }
+
+  return jwt.verify(idToken, cert, {
+    algorithms: ['RS256'],
+    audience: projectId,
+    issuer: `https://securetoken.google.com/${projectId}`,
+  });
+}
+
+router.post('/google', async (req, res, next) => {
+  try {
+    const idToken = typeof req.body.idToken === 'string' ? req.body.idToken.trim() : '';
+    if (!idToken) {
+      throw new AppError('idToken is required', 400);
+    }
+
+    const payload = await verifyFirebaseToken(idToken);
+    const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
+    if (!email) {
+      throw new AppError('Google account has no email', 400);
+    }
+
+    let user = await User.findOne({ email });
+    if (!user) {
+      user = await User.create({
+        fullname: payload.name || email.split('@')[0],
+        email,
+        googleUid: payload.sub,
+        role: 'student',
+        status: 'pending',
+      });
+    } else if (!user.googleUid) {
+      user.googleUid = payload.sub;
+      await user.save();
     }
 
     const token = signToken(user._id);
