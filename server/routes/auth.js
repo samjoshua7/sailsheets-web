@@ -1,0 +1,89 @@
+const express = require('express');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const User = require('../models/User');
+const authMiddleware = require('../middleware/authMiddleware');
+const { AppError } = require('../middleware/errorHandler');
+
+const router = express.Router();
+
+function formatUser(user) {
+  return {
+    id: user._id,
+    fullname: user.fullname,
+    email: user.email,
+    role: user.role,
+    status: user.status,
+  };
+}
+
+function signToken(userId) {
+  return jwt.sign({ userId }, process.env.JWT_SECRET, { expiresIn: '7d' });
+}
+
+router.post('/register', async (req, res, next) => {
+  try {
+    const fullname = typeof req.body.fullname === 'string' ? req.body.fullname.trim() : '';
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+
+    const errors = [];
+    if (!fullname) errors.push('Full name is required');
+    if (!email || !/^\S+@\S+\.\S+$/.test(email)) errors.push('Valid email is required');
+    if (password.length < 6) errors.push('Password must be at least 6 characters');
+    if (errors.length > 0) {
+      throw new AppError('Validation failed', 400, errors);
+    }
+
+    const existing = await User.findOne({ email });
+    if (existing) {
+      throw new AppError('Email is already registered', 409);
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const user = await User.create({
+      fullname,
+      email,
+      passwordHash,
+      role: 'student',
+      status: 'pending',
+    });
+
+    const token = signToken(user._id);
+    res.status(201).json({ token, user: formatUser(user) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post('/login', async (req, res, next) => {
+  try {
+    const email = typeof req.body.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    const password = typeof req.body.password === 'string' ? req.body.password : '';
+
+    if (!email || !password) {
+      throw new AppError('Email and password are required', 400);
+    }
+
+    const user = await User.findOne({ email });
+    if (!user) {
+      throw new AppError('Invalid email or password', 401);
+    }
+
+    const isMatch = await bcrypt.compare(password, user.passwordHash);
+    if (!isMatch) {
+      throw new AppError('Invalid email or password', 401);
+    }
+
+    const token = signToken(user._id);
+    res.json({ token, user: formatUser(user) });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/me', authMiddleware, (req, res) => {
+  res.json({ user: formatUser(req.user) });
+});
+
+module.exports = router;
