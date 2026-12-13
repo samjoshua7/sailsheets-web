@@ -37,14 +37,14 @@ sailsheets-web/
 ```
 
 ## 4. Core Domain Model & Roles
-- **User**: `fullname`, `email` (unique, lowercase), `passwordHash`, `role` (`"admin" | "permitted" | "waiting"`).
-  - New registrations default to `"waiting"` and cannot access the homework board until approved by an `"admin"`.
-- **Semester**: `name` (e.g., `"2025-26 Odd"`), `isCurrent` (boolean), `subjects` (`[{ code, name }]`).
-- **Homework**: `semesterId`, `subjectName`, `date` (`YYYY-MM-DD`), `task`, `status` (`"approved" | "pending"`), `editedBy`, `editedAt`.
-  - `"admin"` posts are `"approved"` immediately.
-  - `"permitted"` user submissions can be `"pending"` (requiring admin approval) or edited per app policy.
+- **User**: `fullname`, `email` (unique, lowercase), `passwordHash`, `role` (`"student" | "editor" | "admin"`), `status` (`"pending" | "active"`).
+  - New registrations default to `role: "student"` and `status: "pending"`, and cannot access the homework board until approved (`status: "active"`) by an `"admin"`.
+- **Semester**: `name` (e.g., `"2025-26 Odd"`), `isCurrent` (boolean), `subjects` (`[{ _id, code, name }]`).
+- **Homework**: `semesterId`, `subjectId`, `date` (`YYYY-MM-DD`), `task`, `editedBy`, `editedAt`.
+  - Unique index on `{ semesterId, subjectId, date }`.
+  - `"editor"` and `"admin"` users can create, update, and delete homework directly.
   - Daily view groups subjects into **Works** (has task) and **No Works** (`"No work today!"`).
-- **Completion**: `userId`, `homeworkId`, `completed` (boolean) — replaces Android `SharedPreferences` so checkboxes sync across devices.
+- **Completion**: `userId`, `homeworkId` (unique index on both; presence of a record means `"done"`). Replaces Android `SharedPreferences` so checkboxes sync across devices.
 
 ## 5. Engineering & Code Quality Standards
 - **Validation & Error Handling**: Validate all request payloads at API boundaries; return consistent JSON error responses (`{ message, errors? }`) via a centralized Express error middleware.
