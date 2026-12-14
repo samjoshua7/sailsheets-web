@@ -136,6 +136,13 @@ router.post('/google', async (req, res, next) => {
     }
 
     const payload = await verifyFirebaseToken(idToken);
+    if (payload.email_verified !== true) {
+      throw new AppError('Google email is not verified', 403);
+    }
+    if (payload.firebase?.sign_in_provider !== 'google.com') {
+      throw new AppError('Invalid sign-in provider', 403);
+    }
+
     const email = typeof payload.email === 'string' ? payload.email.trim().toLowerCase() : '';
     if (!email) {
       throw new AppError('Google account has no email', 400);
@@ -152,6 +159,7 @@ router.post('/google', async (req, res, next) => {
       });
     } else if (!user.googleUid) {
       user.googleUid = payload.sub;
+      user.passwordHash = undefined;
       await user.save();
     }
 

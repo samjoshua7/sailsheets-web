@@ -6,7 +6,7 @@ const Completion = require('../models/Completion');
 const { AppError } = require('../middleware/errorHandler');
 
 // PUT /api/homework/:id/completion - mark homework as completed
-router.put('/:id/completion', async (req, res, next) => {
+router.put('/', async (req, res, next) => {
   try {
     const homeworkId = req.params.id;
 
@@ -30,7 +30,7 @@ router.put('/:id/completion', async (req, res, next) => {
 });
 
 // DELETE /api/homework/:id/completion - remove completion record
-router.delete('/:id/completion', async (req, res, next) => {
+router.delete('/', async (req, res, next) => {
   try {
     const homeworkId = req.params.id;
 

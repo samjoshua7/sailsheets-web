@@ -215,4 +215,53 @@ describe('Homework & Completion API', () => {
       .set('Authorization', `Bearer ${student.token}`);
     expect(badMonth.status).toBe(400);
   });
+
+  test('PUT and DELETE /api/homework/:id/completion toggle student completion', async () => {
+    const semester = await seedSemester();
+    const { token: editorToken } = await createUserAndLogin({
+      fullname: 'Editor User',
+      email: 'editor@pearl.edu',
+      role: 'editor',
+      status: 'active',
+    });
+    const student = await createUserAndLogin({
+      fullname: 'Student User',
+      email: 'student@pearl.edu',
+      role: 'student',
+      status: 'active',
+    });
+
+    const created = await request(app)
+      .put('/api/homework')
+      .set('Authorization', `Bearer ${editorToken}`)
+      .send({
+        subjectId: semester.subjects[0]._id,
+        date: '2026-12-14',
+        task: 'Complete lab 4',
+      });
+    expect(created.status).toBe(201);
+    const hwId = created.body.homework.id;
+
+    const putRes = await request(app)
+      .put(`/api/homework/${hwId}/completion`)
+      .set('Authorization', `Bearer ${student.token}`);
+    expect(putRes.status).toBe(200);
+    expect(putRes.body).toEqual({ completed: true });
+
+    const boardAfterPut = await request(app)
+      .get('/api/homework?date=2026-12-14')
+      .set('Authorization', `Bearer ${student.token}`);
+    expect(boardAfterPut.body.subjects[0].homework.completed).toBe(true);
+
+    const delRes = await request(app)
+      .delete(`/api/homework/${hwId}/completion`)
+      .set('Authorization', `Bearer ${student.token}`);
+    expect(delRes.status).toBe(200);
+    expect(delRes.body).toEqual({ completed: false });
+
+    const boardAfterDel = await request(app)
+      .get('/api/homework?date=2026-12-14')
+      .set('Authorization', `Bearer ${student.token}`);
+    expect(boardAfterDel.body.subjects[0].homework.completed).toBe(false);
+  });
 });

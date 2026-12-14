@@ -19,7 +19,10 @@ A collaborative, pirate-themed college homework diary built on the **MERN stack*
   - `student`: View daily homework board and toggle personal completion checkboxes.
   - `editor`: Create, edit, and delete daily homework for any subject.
   - `admin`: All editor permissions plus the **Crew Roster** (`/admin`) to approve/suspend users and change roles (with self-demotion/self-suspension protection).
-- **Daily Homework Board (`Works` & `No Works`):** Subjects with tasks appear in **Works**; subjects without tasks appear in **No Works** (`"No work today!"`).
+- **Daily Homework Board (`Works` & `No Works`):** Subjects with tasks appear in **Works** (`"Today's haul: N tasks"` with slightly tilted subject tags and a gold `"X marks the spot"` stamp on completed items); subjects without tasks appear in **No Works** (`"Calm seas. No work today!"`).
+- **Monthly Calendar (`/calendar`):** Full 7-column month grid showing daily task counts; clicking any date opens that day's board directly (`/?date=YYYY-MM-DD`).
+- **Settings (`/settings`) & Theme Toggle:** Light (parchment + nautical-chart grid) and Dark (night sea) CSS-variable themes following system preference with `localStorage` persistence, plus PWA install prompt.
+- **Responsive Shell & Installable PWA:** Desktop left side nav, mobile fixed bottom bar, confirmation modal on Logout, and standalone PWA manifest + service worker (API responses are never cached).
 - **Local-Time Date Navigation:** Previous/Next day buttons, date picker, and Jump to Today, built with local calendar dates so IST (UTC+05:30) never shifts backward before 05:30 AM.
 - **Synced Per-User Completions:** Stored in MongoDB (`Completion` collection) instead of local storage. Editing a homework's task text or deleting it automatically clears stale completions.
 - **Render Cold-Start Wake-Up Screen:** Pings `/api/health` on load; if no response arrives within 3 seconds, displays `"Waking the ship..."` with an elapsed seconds counter and a Retry button after 2 minutes.
@@ -65,6 +68,7 @@ sailsheets-web/
 | `POST /api/auth/google` | Public | Firebase Google ID token login |
 | `GET /api/auth/me` | Authenticated | Fresh user profile from DB |
 | `GET /api/homework?date=YYYY-MM-DD` | Active users | Daily board with per-user completion |
+| `GET /api/homework/month?month=YYYY-MM` | Active users | Monthly task count summary per day |
 | `PUT /api/homework` | Editor, Admin | Create or update homework (resets completions if task changed) |
 | `DELETE /api/homework/:id` | Editor, Admin | Delete homework and its completions |
 | `PUT / DELETE /api/homework/:id/completion` | Active users | Mark or unmark completion |
@@ -101,17 +105,37 @@ cd server
 npm test
 ```
 
-## Known Limitations / Future Work
+## Known Limitations / Future Work (v2 Roadmap)
 
-- **Semester & Subject Management UI:** Semesters and subjects are currently seeded via `server/seed.js` rather than edited in the UI.
-- **Homework Approval Queue:** Editors and admins publish homework directly without a separate review queue.
-- **Account Recovery & Extras:** Forgot-password flow, push/email notifications, and file attachments are out of scope for this release.
+- **Seaport & Multi-Ship Classrooms (Google Classroom-style):**
+  - **Port Admin (`/admin`):** Approves requested Ships, auto-generates unique Ship Codes, and brings Ships online to sail.
+  - **Capitan (`/capitan`):** *(Pirates of the Caribbean Easter egg)* Requests a Ship, manages its Crew (3–10 moderators) and Sailors, manages Semesters/Subjects, and inherits Crew permissions.
+  - **Crew (`/crew`):** CRUD daily homeworks, CRUD subject documents, and approve/reject Sailor homework proposals.
+  - **Sailor (`/student`):** Joins multiple Ships via Ship Code, views boards/calendars, tracks completions, and submits homework proposals for Crew review.
+- **Subject Document Storage (Backblaze B2 + Cloudflare):** Direct presigned uploads to Backblaze B2 (10 GB free) served through Cloudflare CDN (Bandwidth Alliance = zero egress fees), with lightweight metadata in MongoDB.
+- **Bidirectional Account Linking & Cost-Free Forgot Password:** Link Google Sign-In to Email/Password accounts (and vice versa), plus Resend/Gmail SMTP reset emails (`"Sail Sheets built with 💛 by Sam Josh"`) and Port Admin fallback reset tokens.
+- **Cartoon Role Home Page:** Public landing page with custom cartoon pirate depictions of Port Admin, Capitan, Crew, and Sailor.
 
 ## AI Development Experience (Code0)
 
-*Developed with assistance from the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0). Document 3–5 specific tasks below (what you asked Code0, what you independently verified, and the final outcome):*
+I used the [Code0 VS Code Extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) with free OpenRouter models. Other AI tools were also used to plan and build the app.
 
-1. **Task 1 (Completion routes):** *Add your notes from `CODE0_LOG.md` here.*
-2. **Task 2 (Date navigation):** *Add your notes from `CODE0_LOG.md` here.*
-3. **Task 3 (Validation tests):** *Add your notes from `CODE0_LOG.md` here.*
-4. **Task 4 (Debugging):** *Add your notes from `CODE0_LOG.md` here.*
+### 1. Debugging: completion routes returned 404
+- **Asked:** fix `PUT` / `DELETE /api/homework/:id/completion`, giving the suspected cause (the path was declared both at the mount and inside the router).
+- **Code0 did:** changed both paths in `server/routes/completion.js` to `/`.
+- **I verified:** <tick and untick a task in the app, then write what you saw>
+- **Outcome:** the URL now matches the route.
+
+### 2. Testing: completion toggle
+- **Asked:** add a test where an active student marks and unmarks homework, then run the tests.
+- **Code0 did:** found that this test was already in `server/tests/homework.test.js`, did not add a duplicate, and ran `npm test` (it reported 15 passing).
+- **I verified:** <run npm test yourself and write the result>
+- **Outcome:** the completion endpoints are covered by a test.
+
+### 3. Understanding: authentication and roles
+- **Asked:** explain how a request passes through the auth and role middleware.
+- **Code0 did:** explained that `authMiddleware` checks the JWT and loads the user, `requireActive` rejects inactive users, and `requireRole` checks the role.
+- **I verified:** <compare with server/middleware and write what you confirmed>
+- **Outcome:** I can trace a request from token to route handler.
+
+**A limitation I hit:** when asked to update this README, Code0 tried to insert made-up deployment URLs and demo credentials. I rejected the edit.

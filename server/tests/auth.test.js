@@ -1,3 +1,5 @@
+const crypto = require('crypto');
+const jwt = require('jsonwebtoken');
 const request = require('supertest');
 const app = require('../app');
 const User = require('../models/User');
@@ -104,5 +106,91 @@ describe('Health & Auth API', () => {
     expect(me.status).toBe(200);
     expect(me.body.user.status).toBe('active');
     expect(me.body.user.role).toBe('editor');
+  });
+});
+
+describe('Google Auth API', () => {
+  const { publicKey, privateKey } = crypto.generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  const originalFetch = global.fetch;
+  const originalProjectId = process.env.FIREBASE_PROJECT_ID;
+
+  function signGoogleIdToken(claims) {
+    return jwt.sign(
+      {
+        aud: 'test-firebase-project',
+        iss: 'https://securetoken.google.com/test-firebase-project',
+        sub: 'google-uid-123',
+        email: 'gibbs@pearl.edu',
+        email_verified: true,
+        name: 'Joshamee Gibbs',
+        firebase: { sign_in_provider: 'google.com' },
+        ...claims,
+      },
+      privateKey,
+      { algorithm: 'RS256', keyid: 'test-kid', expiresIn: '1h' }
+    );
+  }
+
+  beforeEach(() => {
+    process.env.FIREBASE_PROJECT_ID = 'test-firebase-project';
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      headers: { get: () => 'max-age=3600' },
+      json: async () => ({ 'test-kid': publicKey }),
+    });
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    if (originalProjectId === undefined) {
+      delete process.env.FIREBASE_PROJECT_ID;
+    } else {
+      process.env.FIREBASE_PROJECT_ID = originalProjectId;
+    }
+  });
+
+  test('POST /api/auth/google rejects unverified email or non-Google provider', async () => {
+    const unverifiedToken = signGoogleIdToken({ email_verified: false });
+    const res1 = await request(app)
+      .post('/api/auth/google')
+      .send({ idToken: unverifiedToken });
+    expect(res1.status).toBe(403);
+
+    const wrongProviderToken = signGoogleIdToken({
+      firebase: { sign_in_provider: 'password' },
+    });
+    const res2 = await request(app)
+      .post('/api/auth/google')
+      .send({ idToken: wrongProviderToken });
+    expect(res2.status).toBe(403);
+  });
+
+  test('POST /api/auth/google links to existing password account and clears passwordHash', async () => {
+    await request(app).post('/api/auth/register').send({
+      fullname: 'Joshamee Gibbs',
+      email: 'gibbs@pearl.edu',
+      password: 'old-password-123',
+    });
+
+    const idToken = signGoogleIdToken({});
+    const googleRes = await request(app)
+      .post('/api/auth/google')
+      .send({ idToken });
+    expect(googleRes.status).toBe(200);
+    expect(googleRes.body.token).toBeTruthy();
+
+    const updatedUser = await User.findOne({ email: 'gibbs@pearl.edu' });
+    expect(updatedUser.googleUid).toBe('google-uid-123');
+    expect(updatedUser.passwordHash).toBeUndefined();
+
+    const oldLogin = await request(app).post('/api/auth/login').send({
+      email: 'gibbs@pearl.edu',
+      password: 'old-password-123',
+    });
+    expect(oldLogin.status).toBe(401);
   });
 });
