@@ -42,24 +42,38 @@ export default function HomeworkModal({ subject, date, onSave, onDelete, onClose
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 p-0 sm:p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 p-0 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
     >
-      <div className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl border border-[#EDB000]/30 bg-[#101A1F]/95 p-6 text-white shadow-2xl backdrop-blur-xl">
+      <div
+        className="w-full sm:max-w-md rounded-t-3xl sm:rounded-3xl border p-6 shadow-2xl"
+        style={{
+          backgroundColor: 'var(--bg-surface)',
+          borderColor: 'var(--border-strong)',
+          color: 'var(--text-primary)',
+        }}
+      >
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-mono-tech text-[11px] uppercase tracking-widest text-[#EDB000]">
+            <p
+              className="font-mono-tech text-xs uppercase tracking-wider"
+              style={{ color: 'var(--text-muted)' }}
+            >
               {subject.code} &bull; {date}
             </p>
-            <h2 className="mt-1 font-display text-lg font-medium text-white">
+            <h2 className="mt-1 font-display text-lg font-semibold">
               {subject.name}
             </h2>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-white/10 px-2.5 py-1 text-sm text-white/60 hover:bg-white/10 hover:text-white cursor-pointer"
+            className="rounded-xl border px-2.5 py-1 text-sm cursor-pointer hover:opacity-75"
+            style={{
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-muted)',
+            }}
             aria-label="Close modal"
           >
             &times;
@@ -70,7 +84,8 @@ export default function HomeworkModal({ subject, date, onSave, onDelete, onClose
           <div>
             <label
               htmlFor="homework-task"
-              className="block font-mono-tech text-[11px] uppercase tracking-wider text-white/70"
+              className="block text-xs font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--text-secondary)' }}
             >
               Homework Task
             </label>
@@ -80,13 +95,25 @@ export default function HomeworkModal({ subject, date, onSave, onDelete, onClose
               value={task}
               onChange={(e) => setTask(e.target.value)}
               placeholder="e.g. Complete Lab 4 exercises 1-3"
-              className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/35 p-3.5 text-sm text-white placeholder:text-white/35 focus:border-[#EDB000] focus:outline-none"
+              className="mt-1.5 w-full rounded-xl border p-3.5 text-sm focus:outline-none"
+              style={{
+                backgroundColor: 'var(--bg-input)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
               autoFocus
             />
           </div>
 
           {error && (
-            <p className="rounded-xl border border-red-400/30 bg-red-950/50 px-3.5 py-2.5 text-xs text-red-200">
+            <p
+              className="rounded-xl border px-3.5 py-2.5 text-xs"
+              style={{
+                backgroundColor: 'var(--danger-bg)',
+                borderColor: 'var(--danger-border)',
+                color: 'var(--danger-text)',
+              }}
+            >
               {error}
             </p>
           )}
@@ -97,7 +124,12 @@ export default function HomeworkModal({ subject, date, onSave, onDelete, onClose
                 type="button"
                 onClick={handleDelete}
                 disabled={saving}
-                className="min-h-[42px] rounded-lg border border-red-400/35 bg-red-950/50 px-3.5 py-2 font-mono-tech text-xs uppercase tracking-wider text-red-200 hover:bg-red-900/60 disabled:opacity-50 cursor-pointer"
+                className="min-h-[42px] rounded-xl border px-3.5 py-2 text-xs font-semibold uppercase tracking-wider disabled:opacity-50 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--danger-bg)',
+                  borderColor: 'var(--danger-border)',
+                  color: 'var(--danger-text)',
+                }}
               >
                 Delete
               </button>
@@ -110,19 +142,24 @@ export default function HomeworkModal({ subject, date, onSave, onDelete, onClose
                 type="button"
                 onClick={onClose}
                 disabled={saving}
-                className="min-h-[42px] rounded-lg border border-white/15 px-4 py-2 font-mono-tech text-xs uppercase tracking-wider text-white/75 hover:bg-white/10 cursor-pointer"
+                className="min-h-[42px] rounded-xl border px-4 py-2 text-sm font-medium cursor-pointer"
+                style={{
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--text-secondary)',
+                }}
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="min-h-[42px] inline-flex items-stretch overflow-hidden rounded-lg bg-[#FFE4A7] text-[#1A0E0A] font-mono-tech text-xs font-bold uppercase tracking-wider hover:bg-[#EDB000] disabled:opacity-50 cursor-pointer"
+                className="min-h-[42px] rounded-xl px-5 py-2 text-sm font-semibold disabled:opacity-50 cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--accent-gold)',
+                  color: 'var(--accent-gold-ink)',
+                }}
               >
-                <span className="px-4 py-2">{saving ? 'Saving' : 'Save'}</span>
-                <span className="flex items-center border-l border-[#1A0E0A]/20 px-3 py-2">
-                  &rarr;
-                </span>
+                {saving ? 'Saving...' : 'Save'}
               </button>
             </div>
           </div>

@@ -8,7 +8,14 @@ import {
 import DateNav from '../components/DateNav';
 import HomeworkModal from '../components/HomeworkModal';
 import { useAuth } from '../context/AuthContext';
-import { getLocalDateString } from '../utils/date';
+import { formatDisplayDate, getLocalDateString } from '../utils/date';
+
+const TAG_STYLES = [
+  { bg: '#FFE4A7', ink: '#2B140C' },
+  { bg: '#EDB000', ink: '#1A0E0A' },
+  { bg: '#DDF2EB', ink: '#123C2F' },
+  { bg: '#E3EAFF', ink: '#00136D' },
+];
 
 export default function HomeworkBoard() {
   const { user } = useAuth();
@@ -19,6 +26,7 @@ export default function HomeworkBoard() {
   const [activeSubject, setActiveSubject] = useState(null);
 
   const canEdit = user && (user.role === 'editor' || user.role === 'admin');
+  const isToday = date === getLocalDateString();
 
   const loadBoard = useCallback(async (targetDate) => {
     setLoading(true);
@@ -77,75 +85,146 @@ export default function HomeworkBoard() {
   const works = subjects.filter((s) => s.homework !== null);
   const noWorks = subjects.filter((s) => s.homework === null);
   const completedCount = works.filter((s) => s.homework.completed).length;
+  const taskWord = works.length === 1 ? 'task' : 'tasks';
 
   return (
-    <main className="relative z-10 mx-auto max-w-6xl px-4 pt-6 pb-28 md:pb-10 space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#EDB000]">
-            CAPTAIN&apos;S LOG // {board?.semester ? board.semester.name : 'CURRENT SEMESTER'}
+    <main className="mx-auto w-full max-w-5xl px-4 pt-6 pb-28 md:py-8 space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="space-y-1.5">
+          <p
+            className="font-mono-tech text-xs uppercase tracking-[0.18em]"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {board?.semester ? board.semester.name : 'Current Semester'}
           </p>
-          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-light tracking-tight text-white">
-            Daily Homework Board
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight leading-tight">
+            {isToday ? "Today's haul:" : `${formatDisplayDate(date)}:`}{' '}
+            <span
+              className="inline-block rounded-2xl px-3 py-0.5"
+              style={{
+                backgroundColor: 'var(--accent-gold)',
+                color: 'var(--accent-gold-ink)',
+              }}
+            >
+              {loading ? '...' : `${works.length} ${taskWord}`}
+            </span>
           </h1>
         </div>
 
         {!loading && works.length > 0 && (
-          <div className="rounded-full border border-[#EDB000]/30 bg-[#4B2214]/40 px-3.5 py-1.5 font-mono-tech text-xs text-[#FFE4A7]">
-            DONE: {completedCount} / {works.length}
+          <div
+            className="rounded-full border px-4 py-1.5 font-mono-tech text-xs font-semibold"
+            style={{
+              borderColor: 'var(--border-gold)',
+              backgroundColor: 'var(--bg-surface)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            Done: {completedCount} / {works.length}
           </div>
         )}
-      </div>
+      </header>
 
       <DateNav date={date} onChange={setDate} />
 
       {error && (
-        <div className="rounded-xl border border-red-400/30 bg-red-950/50 px-4 py-3 text-sm text-red-200">
+        <div
+          className="rounded-2xl border px-4 py-3 text-sm"
+          style={{
+            backgroundColor: 'var(--danger-bg)',
+            borderColor: 'var(--danger-border)',
+            color: 'var(--danger-text)',
+          }}
+        >
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center font-mono-tech text-xs uppercase tracking-widest text-white/60">
-          Charting homework for {date}...
+        <div
+          className="rounded-3xl border p-10 text-center font-mono-tech text-xs uppercase tracking-widest"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-subtle)',
+            color: 'var(--text-muted)',
+          }}
+        >
+          Loading homework for {date}...
         </div>
       ) : (
         <div className="space-y-10">
           <section className="space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-2">
-              <h2 className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#FFE4A7]">
-                01 // Active Works ({works.length})
+            <div
+              className="flex items-center justify-between border-b pb-2"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <h2
+                className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em]"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Works ({works.length})
               </h2>
             </div>
 
             {works.length === 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-white/65">
-                Smooth sailing! No homework assigned for this day yet.
+              <div
+                className="rounded-3xl border p-8 text-center space-y-1"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                }}
+              >
+                <p className="font-display text-lg font-semibold">
+                  Calm seas. No work today!
+                </p>
+                <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                  Nothing assigned for this day yet.
+                </p>
               </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
-                {works.map((sub) => {
+                {works.map((sub, idx) => {
                   const hw = sub.homework;
+                  const tagStyle = TAG_STYLES[idx % TAG_STYLES.length];
+                  const tiltClass = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+
                   return (
                     <article
                       key={sub.subjectId}
-                      className={`group rounded-2xl border p-5 shadow-lg backdrop-blur-md transition flex flex-col justify-between gap-4 ${
-                        hw.completed
-                          ? 'border-white/10 bg-white/[0.03] opacity-75'
-                          : 'border-[#EDB000]/30 bg-[rgba(75,34,20,0.42)] hover:border-[#EDB000]/60'
-                      }`}
+                      className="rounded-3xl border p-5 shadow-sm transition flex flex-col justify-between gap-4"
+                      style={{
+                        backgroundColor: hw.completed
+                          ? 'var(--bg-work-card-done)'
+                          : 'var(--bg-work-card)',
+                        borderColor: hw.completed
+                          ? 'var(--border-subtle)'
+                          : 'var(--border-gold)',
+                      }}
                     >
                       <div className="flex items-start justify-between gap-3">
-                        <div>
-                          <span className="inline-block rounded-md bg-[#EDB000] px-2 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#1A0E0A]">
+                        <div className="min-w-0">
+                          <span
+                            className={`inline-block rounded-lg px-2.5 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider shadow-xs ${tiltClass}`}
+                            style={{
+                              backgroundColor: tagStyle.bg,
+                              color: tagStyle.ink,
+                            }}
+                          >
                             {sub.code}
                           </span>
-                          <h3 className="mt-2 font-display text-lg font-medium text-white">
+                          <h3 className="mt-2 font-display text-lg font-semibold">
                             {sub.name}
                           </h3>
                         </div>
 
-                        <label className="flex min-h-[36px] items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3 py-1 font-mono-tech text-[11px] uppercase tracking-wider text-[#FFE4A7] cursor-pointer select-none hover:border-[#EDB000]/50">
+                        <label
+                          className="flex min-h-[36px] shrink-0 items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium cursor-pointer select-none"
+                          style={{
+                            borderColor: 'var(--border-strong)',
+                            backgroundColor: 'var(--bg-surface)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
                           <input
                             type="checkbox"
                             checked={hw.completed}
@@ -157,22 +236,42 @@ export default function HomeworkBoard() {
                       </div>
 
                       <p
-                        className={`whitespace-pre-wrap text-sm leading-relaxed text-white/90 ${
-                          hw.completed ? 'line-through text-white/50' : ''
+                        className={`whitespace-pre-wrap text-sm leading-relaxed ${
+                          hw.completed ? 'line-through opacity-60' : ''
                         }`}
+                        style={{ color: 'var(--text-primary)' }}
                       >
                         {hw.task}
                       </p>
 
-                      <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3 font-mono-tech text-[11px] text-[#FFE4A7]/75">
-                        <span className="truncate">BY {hw.editedBy}</span>
+                      {hw.completed && (
+                        <div>
+                          <span className="x-marks-stamp rounded-lg px-2.5 py-1 font-mono-tech text-[11px] font-bold uppercase tracking-wider">
+                            X marks the spot
+                          </span>
+                        </div>
+                      )}
+
+                      <div
+                        className="flex items-center justify-between gap-2 border-t pt-3 font-mono-tech text-[11px]"
+                        style={{
+                          borderColor: 'var(--border-subtle)',
+                          color: 'var(--text-muted)',
+                        }}
+                      >
+                        <span className="truncate">By {hw.editedBy}</span>
                         {canEdit && (
                           <button
                             type="button"
                             onClick={() => setActiveSubject(sub)}
-                            className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-white hover:bg-[#FFE4A7] hover:text-[#1A0E0A] transition cursor-pointer"
+                            className="rounded-xl border px-3 py-1.5 font-sans text-xs font-medium transition cursor-pointer hover:opacity-80"
+                            style={{
+                              borderColor: 'var(--border-strong)',
+                              backgroundColor: 'var(--bg-surface)',
+                              color: 'var(--text-primary)',
+                            }}
                           >
-                            Edit &rarr;
+                            Edit
                           </button>
                         )}
                       </div>
@@ -184,59 +283,82 @@ export default function HomeworkBoard() {
           </section>
 
           <section className="space-y-4">
-            <div className="flex items-center justify-between border-b border-white/10 pb-2">
-              <h2 className="font-mono-tech text-xs uppercase tracking-[0.2em] text-white/55">
-                02 // Clear Horizon ({noWorks.length})
+            <div
+              className="flex items-center justify-between border-b pb-2"
+              style={{ borderColor: 'var(--border-subtle)' }}
+            >
+              <h2
+                className="font-mono-tech text-xs font-semibold uppercase tracking-[0.18em]"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                No Works ({noWorks.length})
               </h2>
             </div>
 
             {noWorks.length === 0 ? (
-              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/60">
+              <div
+                className="rounded-3xl border p-5 text-sm"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-subtle)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
                 Every subject has homework today.
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                {noWorks.map((sub) => (
-                  <article
-                    key={sub.subjectId}
-                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm flex items-center justify-between gap-3 hover:border-white/20 transition"
-                  >
-                    <div className="min-w-0">
-                      <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#EDB000]/85">
-                        {sub.code}
-                      </span>
-                      <h3 className="truncate font-display text-sm font-medium text-white">
-                        {sub.name}
-                      </h3>
-                      <p className="text-xs text-white/45">No work today</p>
-                    </div>
-                    {canEdit && (
-                      <button
-                        type="button"
-                        onClick={() => setActiveSubject(sub)}
-                        className="shrink-0 min-h-[36px] rounded-lg border border-[#FFE4A7]/30 bg-[#FFE4A7]/10 px-3 py-1.5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#FFE4A7] hover:bg-[#FFE4A7] hover:text-[#1A0E0A] transition cursor-pointer"
-                      >
-                        + Add
-                      </button>
-                    )}
-                  </article>
-                ))}
+                {noWorks.map((sub, idx) => {
+                  const tagStyle = TAG_STYLES[idx % TAG_STYLES.length];
+                  const tiltClass = idx % 2 === 0 ? '-rotate-1' : 'rotate-1';
+
+                  return (
+                    <article
+                      key={sub.subjectId}
+                      className="rounded-2xl border p-4 flex items-center justify-between gap-3 transition"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        borderColor: 'var(--border-subtle)',
+                      }}
+                    >
+                      <div className="min-w-0">
+                        <span
+                          className={`inline-block rounded-md px-2 py-0.5 font-mono-tech text-[10px] font-bold uppercase tracking-wider ${tiltClass}`}
+                          style={{
+                            backgroundColor: tagStyle.bg,
+                            color: tagStyle.ink,
+                          }}
+                        >
+                          {sub.code}
+                        </span>
+                        <h3 className="mt-1.5 truncate font-display text-sm font-semibold">
+                          {sub.name}
+                        </h3>
+                        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                          No work today!
+                        </p>
+                      </div>
+                      {canEdit && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveSubject(sub)}
+                          className="shrink-0 min-h-[36px] rounded-xl px-3 py-1.5 text-xs font-semibold transition cursor-pointer"
+                          style={{
+                            backgroundColor: 'var(--accent-gold-soft)',
+                            color: 'var(--accent-gold-ink)',
+                          }}
+                        >
+                          + Add
+                        </button>
+                      )}
+                    </article>
+                  );
+                })}
               </div>
             )}
           </section>
         </div>
       )}
-
-      {/* Desktop bottom dashed status ticker */}
-      <footer className="hidden md:flex items-center justify-between border-t border-dashed border-white/15 pt-4 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-white/45">
-        <span>SEMESTER: {board?.semester?.name || '---'}</span>
-        <span>&bull;</span>
-        <span>WORKS: {works.length}</span>
-        <span>&bull;</span>
-        <span>COMPLETED: {completedCount}/{works.length}</span>
-        <span>&bull;</span>
-        <span>ROLE: {user?.role}</span>
-      </footer>
 
       {activeSubject && (
         <HomeworkModal

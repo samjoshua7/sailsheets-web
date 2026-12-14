@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 export default function AuthPage() {
   const { user, login, register, logout, refreshUser } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState('login');
   const [fullname, setFullname] = useState('');
   const [email, setEmail] = useState('');
@@ -17,33 +19,50 @@ export default function AuthPage() {
 
   if (user && user.status === 'pending') {
     return (
-      <main className="relative z-10 min-h-[calc(100vh-60px)] flex items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl border border-[#EDB000]/30 bg-[#101A1F]/85 p-7 shadow-2xl backdrop-blur-xl text-center space-y-5">
-          <div className="inline-flex items-center gap-2 rounded-full border border-[#EDB000]/35 bg-[#4B2214]/50 px-3.5 py-1 font-mono-tech text-[11px] uppercase tracking-widest text-[#FFE4A7]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#EDB000]" />
+      <main className="min-h-screen flex items-center justify-center p-4">
+        <div
+          className="w-full max-w-md rounded-3xl border p-7 shadow-xl text-center space-y-5"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-strong)',
+          }}
+        >
+          <span
+            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 font-mono-tech text-xs font-semibold uppercase tracking-wider"
+            style={{
+              backgroundColor: 'var(--accent-gold-soft)',
+              color: 'var(--accent-gold-ink)',
+            }}
+          >
             Pending Approval
-          </div>
-          <h1 className="font-display text-2xl font-light tracking-tight text-white">
-            Awaiting Captain&apos;s Approval
+          </span>
+          <h1 className="font-display text-2xl font-semibold tracking-tight">
+            Waiting for admin approval
           </h1>
-          <p className="text-sm leading-relaxed text-white/70">
-            Ahoy, <span className="font-semibold text-white">{user.fullname}</span>. Your account (
-            <span className="font-mono-tech text-xs text-[#FFE4A7]">{user.email}</span>) is
-            registered, and an admin will activate your berth shortly.
+          <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Hi <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>{user.fullname}</span>, your account (
+            <span className="font-mono-tech text-xs">{user.email}</span>) is registered. An admin will activate it soon.
           </p>
           <div className="flex items-center justify-center gap-3 pt-2">
             <button
               type="button"
               onClick={refreshUser}
-              className="inline-flex items-stretch overflow-hidden rounded-lg bg-[#FFE4A7] text-[#1A0E0A] font-mono-tech text-xs font-bold uppercase tracking-wider hover:bg-[#EDB000] transition cursor-pointer"
+              className="min-h-[42px] rounded-2xl px-4 py-2 text-sm font-semibold transition cursor-pointer"
+              style={{
+                backgroundColor: 'var(--accent-gold)',
+                color: 'var(--accent-gold-ink)',
+              }}
             >
-              <span className="px-4 py-2.5">Check Status</span>
-              <span className="border-l border-[#1A0E0A]/20 px-3 py-2.5">&rarr;</span>
+              Check status
             </button>
             <button
               type="button"
               onClick={logout}
-              className="rounded-lg border border-white/15 px-4 py-2.5 font-mono-tech text-xs uppercase tracking-wider text-white/75 hover:bg-white/10 hover:text-white transition cursor-pointer"
+              className="min-h-[42px] rounded-2xl border px-4 py-2 text-sm font-medium transition cursor-pointer"
+              style={{
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-secondary)',
+              }}
             >
               Logout
             </button>
@@ -75,55 +94,106 @@ export default function AuthPage() {
   }
 
   return (
-    <main className="relative z-10 min-h-screen flex flex-col justify-between px-4 py-8 md:px-10">
-      {/* Top minimal header */}
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between border-b border-white/10 pb-4">
+    <main className="min-h-screen flex flex-col justify-between px-4 py-6 md:px-10">
+      {/* Floating top bar */}
+      <header
+        className="mx-auto flex w-full max-w-5xl items-center justify-between rounded-2xl border px-4 py-3 shadow-sm backdrop-blur-md"
+        style={{
+          backgroundColor: 'var(--bg-nav)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
         <div className="flex items-center gap-2.5">
           <img
             src="/app_logo.png"
             alt="SailSheets"
-            className="h-8 w-8 rounded-lg border border-white/15 bg-[#FFE4A7]/10 object-contain p-0.5"
+            className="h-8 w-8 rounded-xl border object-contain p-0.5"
+            style={{
+              borderColor: 'var(--border-subtle)',
+              backgroundColor: 'var(--bg-surface-muted)',
+            }}
           />
-          <span className="font-display text-lg font-semibold tracking-tight text-white">
-            sailsheets<span className="text-[#EDB000]">/</span>v2
+          <span className="font-display text-lg font-semibold tracking-tight">
+            SailSheets
           </span>
         </div>
-        <span className="font-mono-tech text-[11px] uppercase tracking-widest text-white/55">
-          01 // PORT OF ENTRY
-        </span>
-      </div>
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="rounded-xl border px-3 py-1.5 text-xs font-medium transition cursor-pointer"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-surface-muted)',
+            color: 'var(--text-secondary)',
+          }}
+        >
+          {theme === 'dark' ? 'Light mode' : 'Dark mode'}
+        </button>
+      </header>
 
-      {/* Main split hero */}
-      <div className="mx-auto my-auto grid w-full max-w-6xl items-center gap-10 py-10 lg:grid-cols-12">
-        <div className="lg:col-span-6 space-y-6">
-          <div className="space-y-3">
-            <p className="font-mono-tech text-xs uppercase tracking-[0.22em] text-[#EDB000]">
-              COLLABORATIVE CLASS DIARY
-            </p>
-            <h1 className="font-display text-4xl sm:text-5xl font-light tracking-tight text-white leading-[1.08]">
-              CHART YOUR
-              <br />
-              DAILY VOYAGE
-            </h1>
-            <p className="max-w-md text-sm leading-relaxed text-white/65">
-              Subject-wise daily homework without group-chat clutter. Track tasks across every
-              device with your crew.
-            </p>
+      {/* Main airy hero + form */}
+      <div className="mx-auto my-auto grid w-full max-w-5xl items-center gap-10 py-10 lg:grid-cols-12">
+        <div className="lg:col-span-6 space-y-5">
+          <div className="inline-flex items-center gap-2">
+            <span
+              className="inline-block -rotate-1 rounded-full px-3 py-1 font-mono-tech text-xs font-semibold uppercase tracking-wider"
+              style={{
+                backgroundColor: 'var(--accent-gold-soft)',
+                color: 'var(--accent-gold-ink)',
+              }}
+            >
+              Blazing Pirates
+            </span>
           </div>
 
-          <div className="w-full max-w-md rounded-2xl border border-white/12 bg-white/[0.04] p-5 sm:p-6 shadow-2xl backdrop-blur-xl">
-            <div className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-black/25 p-1">
+          <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight leading-[1.08]">
+            Daily homework,{' '}
+            <span
+              className="inline-block rounded-2xl px-3 py-0.5"
+              style={{
+                backgroundColor: 'var(--accent-gold)',
+                color: 'var(--accent-gold-ink)',
+              }}
+            >
+              charted cleanly.
+            </span>
+          </h1>
+
+          <p className="max-w-md text-base leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+            Subject-wise daily tasks without group-chat clutter. Track what is done across every device.
+          </p>
+        </div>
+
+        <div className="lg:col-span-6 flex justify-center lg:justify-end">
+          <div
+            className="w-full max-w-md rounded-3xl border p-6 shadow-lg backdrop-blur-md"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-subtle)',
+            }}
+          >
+            <div
+              className="grid grid-cols-2 gap-1 rounded-2xl border p-1"
+              style={{
+                backgroundColor: 'var(--bg-surface-muted)',
+                borderColor: 'var(--border-subtle)',
+              }}
+            >
               <button
                 type="button"
                 onClick={() => {
                   setMode('login');
                   setError('');
                 }}
-                className={`rounded-lg py-2 font-mono-tech text-xs uppercase tracking-wider transition cursor-pointer ${
+                className="rounded-xl py-2 text-sm font-semibold transition cursor-pointer"
+                style={
                   mode === 'login'
-                    ? 'bg-[#FFE4A7] text-[#1A0E0A] font-bold'
-                    : 'text-white/65 hover:text-white'
-                }`}
+                    ? {
+                        backgroundColor: 'var(--accent-gold)',
+                        color: 'var(--accent-gold-ink)',
+                      }
+                    : { color: 'var(--text-secondary)' }
+                }
               >
                 Login
               </button>
@@ -133,11 +203,15 @@ export default function AuthPage() {
                   setMode('register');
                   setError('');
                 }}
-                className={`rounded-lg py-2 font-mono-tech text-xs uppercase tracking-wider transition cursor-pointer ${
+                className="rounded-xl py-2 text-sm font-semibold transition cursor-pointer"
+                style={
                   mode === 'register'
-                    ? 'bg-[#FFE4A7] text-[#1A0E0A] font-bold'
-                    : 'text-white/65 hover:text-white'
-                }`}
+                    ? {
+                        backgroundColor: 'var(--accent-gold)',
+                        color: 'var(--accent-gold-ink)',
+                      }
+                    : { color: 'var(--text-secondary)' }
+                }
               >
                 Register
               </button>
@@ -148,7 +222,8 @@ export default function AuthPage() {
                 <div>
                   <label
                     htmlFor="fullname"
-                    className="block font-mono-tech text-[11px] uppercase tracking-wider text-white/70"
+                    className="block text-xs font-semibold uppercase tracking-wider"
+                    style={{ color: 'var(--text-secondary)' }}
                   >
                     Full Name
                   </label>
@@ -159,7 +234,12 @@ export default function AuthPage() {
                     value={fullname}
                     onChange={(e) => setFullname(e.target.value)}
                     placeholder="Joshua Sam"
-                    className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#EDB000] focus:outline-none"
+                    className="mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none"
+                    style={{
+                      backgroundColor: 'var(--bg-input)',
+                      borderColor: 'var(--border-strong)',
+                      color: 'var(--text-primary)',
+                    }}
                   />
                 </div>
               )}
@@ -167,7 +247,8 @@ export default function AuthPage() {
               <div>
                 <label
                   htmlFor="email"
-                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-white/70"
+                  className="block text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--text-secondary)' }}
                 >
                   Email
                 </label>
@@ -178,14 +259,20 @@ export default function AuthPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="student@college.edu"
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#EDB000] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--text-primary)',
+                  }}
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="password"
-                  className="block font-mono-tech text-[11px] uppercase tracking-wider text-white/70"
+                  className="block text-xs font-semibold uppercase tracking-wider"
+                  style={{ color: 'var(--text-secondary)' }}
                 >
                   Password
                 </label>
@@ -197,12 +284,24 @@ export default function AuthPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="At least 6 characters"
-                  className="mt-1.5 w-full rounded-xl border border-white/15 bg-black/30 px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-[#EDB000] focus:outline-none"
+                  className="mt-1.5 w-full rounded-xl border px-3.5 py-2.5 text-sm focus:outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-input)',
+                    borderColor: 'var(--border-strong)',
+                    color: 'var(--text-primary)',
+                  }}
                 />
               </div>
 
               {error && (
-                <p className="rounded-xl border border-red-400/30 bg-red-950/50 px-3.5 py-2.5 text-xs text-red-200">
+                <p
+                  className="rounded-xl border px-3.5 py-2.5 text-xs"
+                  style={{
+                    backgroundColor: 'var(--danger-bg)',
+                    borderColor: 'var(--danger-border)',
+                    color: 'var(--danger-text)',
+                  }}
+                >
                   {error}
                 </p>
               )}
@@ -210,67 +309,27 @@ export default function AuthPage() {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-stretch justify-between overflow-hidden rounded-lg bg-[#FFE4A7] text-[#1A0E0A] font-mono-tech text-xs font-bold uppercase tracking-widest hover:bg-[#EDB000] disabled:opacity-50 transition cursor-pointer"
+                className="w-full min-h-[44px] rounded-2xl px-4 py-2.5 text-sm font-semibold transition cursor-pointer disabled:opacity-50"
+                style={{
+                  backgroundColor: 'var(--accent-gold)',
+                  color: 'var(--accent-gold-ink)',
+                }}
               >
-                <span className="px-4 py-3">
-                  {submitting
-                    ? 'Please wait...'
-                    : mode === 'login'
-                      ? 'Set Sail'
-                      : 'Join the Crew'}
-                </span>
-                <span className="flex items-center border-l border-[#1A0E0A]/20 px-4 py-3">
-                  &rarr;
-                </span>
+                {submitting ? 'Please wait...' : mode === 'login' ? 'Login' : 'Register'}
               </button>
             </form>
           </div>
         </div>
-
-        {/* Right glassmorphic prism showcase (desktop) */}
-        <div className="hidden lg:flex lg:col-span-6 justify-center">
-          <div className="relative w-full max-w-md">
-            <div className="absolute -inset-6 rounded-full bg-radial from-[#EDB000]/25 via-[#4B2214]/30 to-transparent blur-2xl" />
-            <div className="relative overflow-hidden rounded-3xl border border-white/20 bg-white/[0.06] p-4 shadow-2xl backdrop-blur-xl">
-              <div className="relative overflow-hidden rounded-2xl border border-white/15">
-                <img
-                  src="/launcher-bg.jpg"
-                  alt="SailSheets Nautical Map"
-                  className="h-[420px] w-full object-cover opacity-85"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0A1014] via-transparent to-[#4B2214]/25" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between rounded-xl border border-white/15 bg-[#0A1014]/75 px-4 py-3 backdrop-blur-md">
-                  <div>
-                    <p className="font-mono-tech text-[10px] uppercase tracking-widest text-[#EDB000]">
-                      EDITION // 2.0
-                    </p>
-                    <p className="font-display text-sm font-medium text-white">
-                      Blazing Pirates Diary
-                    </p>
-                  </div>
-                  <img
-                    src="/app_logo.png"
-                    alt="Logo"
-                    className="h-9 w-9 rounded-lg object-contain"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
       </div>
 
-      {/* Bottom dashed editorial ticker */}
-      <footer className="mx-auto w-full max-w-6xl border-t border-dashed border-white/15 pt-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-white/45">
-          <span>SUBJECT-WISE LOGS</span>
-          <span>&bull;</span>
-          <span>SYNCED COMPLETIONS</span>
-          <span>&bull;</span>
-          <span>ROLE-BASED ACCESS</span>
-          <span>&bull;</span>
-          <span>INSTALLABLE PWA</span>
-        </div>
+      <footer
+        className="mx-auto w-full max-w-5xl border-t pt-4 text-center font-mono-tech text-[11px] uppercase tracking-wider"
+        style={{
+          borderColor: 'var(--border-subtle)',
+          color: 'var(--text-muted)',
+        }}
+      >
+        SailSheets &bull; Class Homework Diary
       </footer>
     </main>
   );

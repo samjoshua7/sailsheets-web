@@ -15,29 +15,35 @@ export default function InstallPrompt() {
   return (
     <aside
       aria-label="Install SailSheets app"
-      className="fixed inset-x-3 bottom-20 z-50 md:inset-x-auto md:right-6 md:bottom-6 md:w-96 rounded-2xl border border-[#EDB000]/35 bg-[#10191E]/90 p-4 text-[#F4EFE6] shadow-2xl backdrop-blur-xl"
+      className="fixed inset-x-3 bottom-24 z-50 md:inset-x-auto md:right-6 md:bottom-6 md:w-96 rounded-2xl border p-4 shadow-2xl backdrop-blur-xl"
+      style={{
+        backgroundColor: 'var(--bg-surface)',
+        borderColor: 'var(--border-gold)',
+        color: 'var(--text-primary)',
+      }}
     >
       <div className="flex items-start gap-3">
         <img
           src="/app_logo.png"
           alt="SailSheets"
-          className="h-12 w-12 shrink-0 rounded-xl border border-white/15 bg-[#FFE4A7]/10 object-contain p-1"
+          className="h-12 w-12 shrink-0 rounded-xl border object-contain p-1"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-surface-muted)',
+          }}
         />
         <div className="min-w-0 flex-1">
-          <p className="font-mono-tech text-[10px] uppercase tracking-widest text-[#EDB000]">
-            PWA // NATIVE APP
-          </p>
-          <h2 className="font-display text-base font-semibold text-white">
+          <h2 className="font-display text-base font-semibold">
             Install SailSheets
           </h2>
           {hasNativePrompt ? (
-            <p className="mt-0.5 text-xs text-white/70">
-              Add to your home screen for full-screen, instant access without the browser bar.
+            <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              Add to your home screen for quick, standalone access.
             </p>
           ) : isIos ? (
-            <p className="mt-0.5 text-xs text-white/75">
-              Tap <span className="font-semibold text-[#FFE4A7]">Share</span> in Safari, then choose{' '}
-              <span className="font-semibold text-[#FFE4A7]">Add to Home Screen</span>.
+            <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              Tap <span className="font-semibold">Share</span> in Safari, then choose{' '}
+              <span className="font-semibold">Add to Home Screen</span>.
             </p>
           ) : null}
         </div>
@@ -45,7 +51,8 @@ export default function InstallPrompt() {
           type="button"
           onClick={dismissPrompt}
           aria-label="Close install prompt"
-          className="rounded-lg px-2 py-1 text-sm text-white/50 hover:bg-white/10 hover:text-white cursor-pointer"
+          className="rounded-lg px-2 py-1 text-sm cursor-pointer hover:opacity-75"
+          style={{ color: 'var(--text-muted)' }}
         >
           &times;
         </button>
@@ -55,7 +62,8 @@ export default function InstallPrompt() {
         <button
           type="button"
           onClick={dismissPrompt}
-          className="rounded-lg px-3 py-2 font-mono-tech text-xs uppercase tracking-wider text-white/65 hover:bg-white/10 hover:text-white cursor-pointer"
+          className="rounded-xl px-3 py-2 text-xs font-medium cursor-pointer hover:opacity-80"
+          style={{ color: 'var(--text-secondary)' }}
         >
           Later
         </button>
@@ -63,10 +71,13 @@ export default function InstallPrompt() {
           <button
             type="button"
             onClick={triggerInstall}
-            className="inline-flex items-stretch overflow-hidden rounded-lg bg-[#FFE4A7] text-[#1A0E0A] font-mono-tech text-xs font-bold uppercase tracking-wider shadow hover:bg-[#EDB000] transition cursor-pointer"
+            className="rounded-xl px-4 py-2 text-xs font-semibold transition cursor-pointer"
+            style={{
+              backgroundColor: 'var(--accent-gold)',
+              color: 'var(--accent-gold-ink)',
+            }}
           >
-            <span className="px-3.5 py-2">Install</span>
-            <span className="border-l border-[#1A0E0A]/20 px-2.5 py-2">&rarr;</span>
+            Install
           </button>
         )}
       </div>

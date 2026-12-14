@@ -1,32 +1,88 @@
 @import "tailwindcss";
 
-:root {
-  --abyss-bg: #0a1014;
-  --abyss-surface: #111b20;
-  --pirate-brown-dark: #4b2214;
-  --pirate-brown-glass: rgba(75, 34, 20, 0.44);
-  --pirate-gold: #edb000;
-  --pirate-gold-light: #ffe4a7;
-  --pirate-blue: #00136d;
+:root,
+[data-theme="light"] {
+  --bg-page: #faf3e3;
+  --bg-surface: #fffdf7;
+  --bg-surface-muted: #f3e7cc;
+  --bg-work-card: #fff9ec;
+  --bg-work-card-done: #f5ecd7;
+  --bg-nav: rgba(255, 253, 247, 0.88);
+  --bg-input: #ffffff;
+  --border-subtle: rgba(75, 34, 20, 0.14);
+  --border-strong: rgba(75, 34, 20, 0.28);
+  --border-gold: rgba(217, 155, 0, 0.55);
+  --text-primary: #2b140c;
+  --text-secondary: #5e3828;
+  --text-muted: #825d4c;
+  --accent-gold: #edb000;
+  --accent-gold-soft: #ffe4a7;
+  --accent-gold-ink: #2b140c;
+  --accent-brown: #4b2214;
+  --accent-brown-ink: #fffdf7;
+  --accent-navy: #00136d;
+  --grid-line: rgba(75, 34, 20, 0.055);
+  --danger-bg: #fef2f2;
+  --danger-border: #fca5a5;
+  --danger-text: #991b1b;
+  --success-bg: #ecfdf5;
+  --success-border: #6ee7b7;
+  --success-text: #065f46;
+}
+
+[data-theme="dark"] {
+  --bg-page: #070e24;
+  --bg-surface: #0d1736;
+  --bg-surface-muted: #132048;
+  --bg-work-card: rgba(75, 34, 20, 0.52);
+  --bg-work-card-done: rgba(19, 32, 72, 0.6);
+  --bg-nav: rgba(13, 23, 54, 0.88);
+  --bg-input: rgba(7, 14, 36, 0.72);
+  --border-subtle: rgba(255, 228, 167, 0.14);
+  --border-strong: rgba(255, 228, 167, 0.28);
+  --border-gold: rgba(237, 176, 0, 0.5);
+  --text-primary: #fff3d6;
+  --text-secondary: #e6cfa0;
+  --text-muted: #a7997d;
+  --accent-gold: #edb000;
+  --accent-gold-soft: #ffe4a7;
+  --accent-gold-ink: #1a0e0a;
+  --accent-brown: #ffe4a7;
+  --accent-brown-ink: #1a0e0a;
+  --accent-navy: #00136d;
+  --grid-line: rgba(255, 228, 167, 0.055);
+  --danger-bg: rgba(127, 29, 29, 0.45);
+  --danger-border: rgba(248, 113, 113, 0.35);
+  --danger-text: #fecaca;
+  --success-bg: rgba(6, 78, 59, 0.45);
+  --success-border: rgba(52, 211, 153, 0.35);
+  --success-text: #a7f3d0;
 }
 
 @layer base {
   html {
-    color-scheme: dark;
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: var(--abyss-bg);
-    color: #f4efe6;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
   }
 
   body {
     min-height: 100vh;
-    background-color: var(--abyss-bg);
+    background-color: var(--bg-page);
+    /* Faint nautical-chart grid */
     background-image:
-      radial-gradient(ellipse 75% 50% at 68% 22%, rgba(237, 176, 0, 0.14), transparent 65%),
-      radial-gradient(ellipse 65% 55% at 25% 75%, rgba(75, 34, 20, 0.34), transparent 70%),
-      linear-gradient(160deg, #090f13 0%, #101c21 52%, #0a1115 100%);
+      linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+    background-size: 36px 36px;
     background-attachment: fixed;
+    color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-gold);
+    outline-offset: 2px;
   }
 }
 
@@ -38,16 +94,30 @@
   font-family: 'JetBrains Mono', ui-monospace, monospace;
 }
 
-/* Subtle nautical map watermark */
-.nautical-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  background-image: url('/launcher-bg.jpg');
-  background-size: cover;
-  background-position: center;
-  opacity: 0.055;
-  filter: grayscale(40%) contrast(115%);
-  mix-blend-mode: soft-light;
+/* Gold "X marks the spot" stamp for completed tasks */
+.x-marks-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border: 1.5px solid var(--accent-gold);
+  background-color: rgba(237, 176, 0, 0.14);
+  color: var(--accent-gold);
+  transform: rotate(-2deg);
+}
+
+[data-theme="light"] .x-marks-stamp {
+  background-color: #ffe4a7;
+  color: #4b2214;
+  border-color: #4b2214;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
