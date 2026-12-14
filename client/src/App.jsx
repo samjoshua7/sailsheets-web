@@ -1,10 +1,47 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import AuthPage from './pages/AuthPage';
+import HomeworkBoard from './pages/HomeworkBoard';
+
+function ActiveRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm font-semibold text-[#4B2214]">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!user || user.status !== 'active') {
+    return <Navigate to="/login" replace />;
+  }
+
+  return children;
+}
+
 export default function App() {
   return (
-    <main className="min-h-screen flex items-center justify-center bg-[#FFE4A7] text-[#4B2214]">
-      <div className="text-center p-8 rounded-xl bg-white shadow">
-        <h1 className="text-3xl font-bold">SailSheets</h1>
-        <p className="mt-2 text-sm">Collaborative college homework diary</p>
-      </div>
-    </main>
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-[#FFE4A7] text-black">
+          <Navbar />
+          <Routes>
+            <Route path="/login" element={<AuthPage />} />
+            <Route
+              path="/"
+              element={
+                <ActiveRoute>
+                  <HomeworkBoard />
+                </ActiveRoute>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
