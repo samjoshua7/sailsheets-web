@@ -73,6 +73,11 @@ export default function AuthPage() {
     <main className="min-h-screen flex items-center justify-center p-4">
       <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-lg border-2 border-[#4B2214]">
         <div className="text-center">
+          <img
+            src="/app_logo.png"
+            alt="SailSheets logo"
+            className="mx-auto mb-2 h-16 w-16 rounded-2xl object-contain"
+          />
           <h1 className="text-3xl font-extrabold text-[#4B2214]">SailSheets</h1>
           <p className="mt-1 text-sm text-gray-600">
             Collaborative college homework diary

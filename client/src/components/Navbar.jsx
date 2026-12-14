@@ -11,6 +11,11 @@ export default function Navbar() {
     <header className="bg-[#4B2214] text-white shadow-md">
       <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-3 px-4 py-3">
         <Link to="/" className="flex items-center gap-2.5">
+          <img
+            src="/app_logo.png"
+            alt="SailSheets"
+            className="h-8 w-8 rounded-lg object-contain bg-[#FFE4A7]/20"
+          />
           <span className="text-xl font-extrabold tracking-tight text-[#EDB000]">
             SailSheets
           </span>

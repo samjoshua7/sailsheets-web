@@ -1,1 +1,15 @@
 @import "tailwindcss";
+
+:root {
+  --pirate-brown-dark: #4b2214;
+  --pirate-brown: rgba(75, 34, 20, 0.69);
+  --pirate-gold: #edb000;
+  --pirate-gold-light: #ffe4a7;
+  --pirate-blue: #00136d;
+}
+
+body {
+  background-color: var(--pirate-gold-light);
+  background-image: radial-gradient(circle at top, #fff2cc 0%, #ffe4a7 60%, #f5d080 100%);
+  min-height: 100vh;
+}
