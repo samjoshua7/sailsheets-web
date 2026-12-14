@@ -9,6 +9,13 @@ export const NAV_ITEMS = [
     icon: 'board',
   },
   {
+    id: 'calendar',
+    label: 'Calendar',
+    to: '/calendar',
+    roles: ['student', 'editor', 'admin'],
+    icon: 'calendar',
+  },
+  {
     id: 'admin',
     label: 'Admin',
     to: '/admin',
@@ -21,6 +28,13 @@ export const NAV_ITEMS = [
     to: '/profile',
     roles: ['student', 'editor', 'admin'],
     icon: 'profile',
+  },
+  {
+    id: 'settings',
+    label: 'Settings',
+    to: '/settings',
+    roles: ['student', 'editor', 'admin'],
+    icon: 'settings',
   },
 ];
 

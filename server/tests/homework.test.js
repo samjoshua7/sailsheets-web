@@ -169,4 +169,50 @@ describe('Homework & Completion API', () => {
       .set('Authorization', `Bearer ${student.token}`);
     expect(board3.body.subjects[0].homework).toBeNull();
   });
+
+  test('Monthly summary returns task counts per day and validates month format', async () => {
+    const semester = await seedSemester();
+    const { token: editorToken } = await createUserAndLogin({
+      fullname: 'Editor User',
+      email: 'editor@pearl.edu',
+      role: 'editor',
+      status: 'active',
+    });
+    const student = await createUserAndLogin({
+      fullname: 'Student User',
+      email: 'student@pearl.edu',
+      role: 'student',
+      status: 'active',
+    });
+
+    const hw1 = await request(app)
+      .put('/api/homework')
+      .set('Authorization', `Bearer ${editorToken}`)
+      .send({ subjectId: semester.subjects[0]._id, date: '2026-12-14', task: 'Task 1' });
+    await request(app)
+      .put('/api/homework')
+      .set('Authorization', `Bearer ${editorToken}`)
+      .send({ subjectId: semester.subjects[1]._id, date: '2026-12-14', task: 'Task 2' });
+    await request(app)
+      .put('/api/homework')
+      .set('Authorization', `Bearer ${editorToken}`)
+      .send({ subjectId: semester.subjects[0]._id, date: '2026-12-18', task: 'Task 3' });
+
+    await Completion.create({ userId: student.id, homeworkId: hw1.body.homework.id });
+
+    const summary = await request(app)
+      .get('/api/homework/month?month=2026-12')
+      .set('Authorization', `Bearer ${student.token}`);
+    expect(summary.status).toBe(200);
+    expect(summary.body.month).toBe('2026-12');
+    expect(summary.body.days).toEqual({
+      '2026-12-14': { total: 2, completed: 1 },
+      '2026-12-18': { total: 1, completed: 0 },
+    });
+
+    const badMonth = await request(app)
+      .get('/api/homework/month?month=2026-13')
+      .set('Authorization', `Bearer ${student.token}`);
+    expect(badMonth.status).toBe(400);
+  });
 });

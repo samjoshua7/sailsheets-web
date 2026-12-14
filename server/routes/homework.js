@@ -20,10 +20,65 @@ function isValidDateString(str) {
   return typeof str === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(str);
 }
 
+function getLocalMonthString(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${year}-${month}`;
+}
+
+function isValidMonthString(str) {
+  return typeof str === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(str);
+}
+
 router.use(authMiddleware, requireActive);
 
 // Mount completion sub-routes: PUT & DELETE /api/homework/:id/completion
 router.use('/:id/completion', completionRoutes);
+
+router.get('/month', async (req, res, next) => {
+  try {
+    const month = req.query.month ? String(req.query.month) : getLocalMonthString();
+    if (!isValidMonthString(month)) {
+      throw new AppError('Invalid month format. Expected YYYY-MM', 400);
+    }
+
+    const semester = await Semester.findOne({ isCurrent: true });
+    if (!semester) {
+      throw new AppError('No current semester found', 404);
+    }
+
+    const homeworks = await Homework.find({
+      semesterId: semester._id,
+      date: { $gte: `${month}-01`, $lte: `${month}-31` },
+    }).select('_id date');
+
+    const homeworkIds = homeworks.map((hw) => hw._id);
+    const completions = await Completion.find({
+      userId: req.user._id,
+      homeworkId: { $in: homeworkIds },
+    }).select('homeworkId');
+    const completedSet = new Set(completions.map((c) => String(c.homeworkId)));
+
+    const days = {};
+    for (const hw of homeworks) {
+      if (!days[hw.date]) {
+        days[hw.date] = { total: 0, completed: 0 };
+      }
+      days[hw.date].total += 1;
+      if (completedSet.has(String(hw._id))) {
+        days[hw.date].completed += 1;
+      }
+    }
+
+    res.json({
+      semester: { id: semester._id, name: semester.name },
+      month,
+      days,
+    });
+  } catch (err) {
+    next(err);
+  }
+});
 
 router.get('/', async (req, res, next) => {
   try {

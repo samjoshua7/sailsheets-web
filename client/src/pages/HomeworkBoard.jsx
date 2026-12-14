@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   deleteHomework,
   fetchHomeworkByDate,
@@ -19,7 +20,21 @@ const TAG_STYLES = [
 
 export default function HomeworkBoard() {
   const { user } = useAuth();
-  const [date, setDate] = useState(() => getLocalDateString());
+  const [searchParams, setSearchParams] = useSearchParams();
+  const queryDate = searchParams.get('date');
+  const date =
+    queryDate && /^\d{4}-\d{2}-\d{2}$/.test(queryDate)
+      ? queryDate
+      : getLocalDateString();
+
+  function handleDateChange(nextDate) {
+    if (nextDate === getLocalDateString()) {
+      setSearchParams({}, { replace: true });
+    } else {
+      setSearchParams({ date: nextDate }, { replace: true });
+    }
+  }
+
   const [board, setBoard] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -125,7 +140,7 @@ export default function HomeworkBoard() {
         )}
       </header>
 
-      <DateNav date={date} onChange={setDate} />
+      <DateNav date={date} onChange={handleDateChange} />
 
       {error && (
         <div

@@ -71,6 +71,10 @@ export function fetchHomeworkByDate(date) {
   return apiFetch(`/api/homework?date=${encodeURIComponent(date)}`);
 }
 
+export function fetchHomeworkByMonth(month) {
+  return apiFetch(`/api/homework/month?month=${encodeURIComponent(month)}`);
+}
+
 export function saveHomework({ subjectId, date, task }) {
   return apiFetch('/api/homework', {
     method: 'PUT',

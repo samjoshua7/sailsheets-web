@@ -10,8 +10,10 @@ import { InstallProvider } from './context/InstallContext';
 import { ThemeProvider } from './context/ThemeContext';
 import AdminPanel from './pages/AdminPanel';
 import AuthPage from './pages/AuthPage';
+import CalendarPage from './pages/CalendarPage';
 import HomeworkBoard from './pages/HomeworkBoard';
 import ProfilePage from './pages/ProfilePage';
+import SettingsPage from './pages/SettingsPage';
 
 function ActiveRoute({ children }) {
   const { user, loading } = useAuth();
@@ -79,6 +81,14 @@ function AppShell() {
             }
           />
           <Route
+            path="/calendar"
+            element={
+              <ActiveRoute>
+                <CalendarPage />
+              </ActiveRoute>
+            }
+          />
+          <Route
             path="/admin"
             element={
               <AdminRoute>
@@ -91,6 +101,14 @@ function AppShell() {
             element={
               <ActiveRoute>
                 <ProfilePage onRequestLogout={() => setLogoutOpen(true)} />
+              </ActiveRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ActiveRoute>
+                <SettingsPage />
               </ActiveRoute>
             }
           />
