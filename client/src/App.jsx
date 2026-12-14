@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import { AuthProvider, useAuth } from './context/AuthContext';
+import AdminPanel from './pages/AdminPanel';
 import AuthPage from './pages/AuthPage';
 import HomeworkBoard from './pages/HomeworkBoard';
 
@@ -22,6 +23,24 @@ function ActiveRoute({ children }) {
   return children;
 }
 
+function AdminRoute({ children }) {
+  const { user, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center text-sm font-semibold text-[#4B2214]">
+        Checking session...
+      </div>
+    );
+  }
+
+  if (!user || user.status !== 'active' || user.role !== 'admin') {
+    return <Navigate to="/" replace />;
+  }
+
+  return children;
+}
+
 export default function App() {
   return (
     <AuthProvider>
@@ -36,6 +55,14 @@ export default function App() {
                 <ActiveRoute>
                   <HomeworkBoard />
                 </ActiveRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <AdminRoute>
+                  <AdminPanel />
+                </AdminRoute>
               }
             />
             <Route path="*" element={<Navigate to="/" replace />} />
