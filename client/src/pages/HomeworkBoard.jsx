@@ -76,42 +76,52 @@ export default function HomeworkBoard() {
   const subjects = board?.subjects || [];
   const works = subjects.filter((s) => s.homework !== null);
   const noWorks = subjects.filter((s) => s.homework === null);
+  const completedCount = works.filter((s) => s.homework.completed).length;
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 space-y-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
+    <main className="relative z-10 mx-auto max-w-6xl px-4 pt-6 pb-28 md:pb-10 space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-extrabold text-[#4B2214]">Daily Homework Board</h1>
-          {board?.semester && (
-            <p className="text-sm font-medium text-[#00136D]">
-              Semester: {board.semester.name}
-            </p>
-          )}
+          <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#EDB000]">
+            CAPTAIN&apos;S LOG // {board?.semester ? board.semester.name : 'CURRENT SEMESTER'}
+          </p>
+          <h1 className="mt-1 font-display text-3xl sm:text-4xl font-light tracking-tight text-white">
+            Daily Homework Board
+          </h1>
         </div>
+
+        {!loading && works.length > 0 && (
+          <div className="rounded-full border border-[#EDB000]/30 bg-[#4B2214]/40 px-3.5 py-1.5 font-mono-tech text-xs text-[#FFE4A7]">
+            DONE: {completedCount} / {works.length}
+          </div>
+        )}
       </div>
 
       <DateNav date={date} onChange={setDate} />
 
       {error && (
-        <div className="rounded-xl bg-red-100 px-4 py-3 text-sm font-medium text-red-800">
+        <div className="rounded-xl border border-red-400/30 bg-red-950/50 px-4 py-3 text-sm text-red-200">
           {error}
         </div>
       )}
 
       {loading ? (
-        <div className="rounded-xl bg-white/80 p-8 text-center text-sm font-medium text-[#4B2214]">
-          Loading homework for {date}...
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-10 text-center font-mono-tech text-xs uppercase tracking-widest text-white/60">
+          Charting homework for {date}...
         </div>
       ) : (
-        <div className="space-y-8">
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#4B2214]">
-              Works ({works.length})
-            </h2>
+        <div className="space-y-10">
+          <section className="space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <h2 className="font-mono-tech text-xs uppercase tracking-[0.2em] text-[#FFE4A7]">
+                01 // Active Works ({works.length})
+              </h2>
+            </div>
+
             {works.length === 0 ? (
-              <p className="rounded-xl bg-white/75 p-4 text-sm text-gray-700">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 text-sm text-white/65">
                 Smooth sailing! No homework assigned for this day yet.
-              </p>
+              </div>
             ) : (
               <div className="grid gap-4 sm:grid-cols-2">
                 {works.map((sub) => {
@@ -119,46 +129,50 @@ export default function HomeworkBoard() {
                   return (
                     <article
                       key={sub.subjectId}
-                      className="rounded-2xl bg-[rgba(75,34,20,0.69)] p-4 text-white shadow-md flex flex-col justify-between gap-3"
+                      className={`group rounded-2xl border p-5 shadow-lg backdrop-blur-md transition flex flex-col justify-between gap-4 ${
+                        hw.completed
+                          ? 'border-white/10 bg-white/[0.03] opacity-75'
+                          : 'border-[#EDB000]/30 bg-[rgba(75,34,20,0.42)] hover:border-[#EDB000]/60'
+                      }`}
                     >
-                      <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-start justify-between gap-3">
                         <div>
-                          <span className="inline-block rounded bg-[#EDB000] px-2 py-0.5 text-xs font-bold text-[#4B2214]">
+                          <span className="inline-block rounded-md bg-[#EDB000] px-2 py-0.5 font-mono-tech text-[11px] font-bold uppercase tracking-wider text-[#1A0E0A]">
                             {sub.code}
                           </span>
-                          <h3 className="mt-1 text-base font-bold">{sub.name}</h3>
+                          <h3 className="mt-2 font-display text-lg font-medium text-white">
+                            {sub.name}
+                          </h3>
                         </div>
 
-                        <label className="flex items-center gap-1.5 text-xs font-semibold cursor-pointer select-none">
+                        <label className="flex min-h-[36px] items-center gap-2 rounded-full border border-white/15 bg-black/25 px-3 py-1 font-mono-tech text-[11px] uppercase tracking-wider text-[#FFE4A7] cursor-pointer select-none hover:border-[#EDB000]/50">
                           <input
                             type="checkbox"
                             checked={hw.completed}
                             onChange={() => handleToggleComplete(hw)}
                             className="h-4 w-4 accent-[#EDB000] cursor-pointer"
                           />
-                          <span>{hw.completed ? 'Done' : 'Mark done'}</span>
+                          <span>{hw.completed ? 'Done' : 'Mark'}</span>
                         </label>
                       </div>
 
                       <p
-                        className={`whitespace-pre-wrap text-sm leading-relaxed ${
-                          hw.completed ? 'line-through opacity-75' : ''
+                        className={`whitespace-pre-wrap text-sm leading-relaxed text-white/90 ${
+                          hw.completed ? 'line-through text-white/50' : ''
                         }`}
                       >
                         {hw.task}
                       </p>
 
-                      <div className="flex items-center justify-between gap-2 border-t border-white/20 pt-2 text-xs text-[#FFE4A7]">
-                        <span>
-                          Edited by {hw.editedBy}
-                        </span>
+                      <div className="flex items-center justify-between gap-2 border-t border-white/10 pt-3 font-mono-tech text-[11px] text-[#FFE4A7]/75">
+                        <span className="truncate">BY {hw.editedBy}</span>
                         {canEdit && (
                           <button
                             type="button"
                             onClick={() => setActiveSubject(sub)}
-                            className="rounded-md bg-white/15 px-2.5 py-1 font-semibold text-white hover:bg-white/25 cursor-pointer"
+                            className="rounded-lg border border-white/15 bg-white/10 px-3 py-1.5 text-white hover:bg-[#FFE4A7] hover:text-[#1A0E0A] transition cursor-pointer"
                           >
-                            Edit
+                            Edit &rarr;
                           </button>
                         )}
                       </div>
@@ -169,31 +183,38 @@ export default function HomeworkBoard() {
             )}
           </section>
 
-          <section className="space-y-3">
-            <h2 className="text-lg font-bold text-[#4B2214]">
-              No Works ({noWorks.length})
-            </h2>
+          <section className="space-y-4">
+            <div className="flex items-center justify-between border-b border-white/10 pb-2">
+              <h2 className="font-mono-tech text-xs uppercase tracking-[0.2em] text-white/55">
+                02 // Clear Horizon ({noWorks.length})
+              </h2>
+            </div>
+
             {noWorks.length === 0 ? (
-              <p className="rounded-xl bg-white/75 p-4 text-sm text-gray-700">
+              <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/60">
                 Every subject has homework today.
-              </p>
+              </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {noWorks.map((sub) => (
                   <article
                     key={sub.subjectId}
-                    className="rounded-xl bg-white p-4 text-black shadow-sm border border-[#4B2214]/15 flex items-center justify-between gap-3"
+                    className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 backdrop-blur-sm flex items-center justify-between gap-3 hover:border-white/20 transition"
                   >
-                    <div>
-                      <span className="text-xs font-bold text-[#00136D]">{sub.code}</span>
-                      <h3 className="text-sm font-bold text-[#4B2214]">{sub.name}</h3>
-                      <p className="text-xs text-gray-500">No work today!</p>
+                    <div className="min-w-0">
+                      <span className="font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#EDB000]/85">
+                        {sub.code}
+                      </span>
+                      <h3 className="truncate font-display text-sm font-medium text-white">
+                        {sub.name}
+                      </h3>
+                      <p className="text-xs text-white/45">No work today</p>
                     </div>
                     {canEdit && (
                       <button
                         type="button"
                         onClick={() => setActiveSubject(sub)}
-                        className="shrink-0 rounded-lg bg-[#4B2214] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#3a1a0f] cursor-pointer"
+                        className="shrink-0 min-h-[36px] rounded-lg border border-[#FFE4A7]/30 bg-[#FFE4A7]/10 px-3 py-1.5 font-mono-tech text-[11px] font-semibold uppercase tracking-wider text-[#FFE4A7] hover:bg-[#FFE4A7] hover:text-[#1A0E0A] transition cursor-pointer"
                       >
                         + Add
                       </button>
@@ -205,6 +226,17 @@ export default function HomeworkBoard() {
           </section>
         </div>
       )}
+
+      {/* Desktop bottom dashed status ticker */}
+      <footer className="hidden md:flex items-center justify-between border-t border-dashed border-white/15 pt-4 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-white/45">
+        <span>SEMESTER: {board?.semester?.name || '---'}</span>
+        <span>&bull;</span>
+        <span>WORKS: {works.length}</span>
+        <span>&bull;</span>
+        <span>COMPLETED: {completedCount}/{works.length}</span>
+        <span>&bull;</span>
+        <span>ROLE: {user?.role}</span>
+      </footer>
 
       {activeSubject && (
         <HomeworkModal

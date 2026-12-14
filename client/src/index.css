@@ -1,15 +1,53 @@
 @import "tailwindcss";
 
 :root {
+  --abyss-bg: #0a1014;
+  --abyss-surface: #111b20;
   --pirate-brown-dark: #4b2214;
-  --pirate-brown: rgba(75, 34, 20, 0.69);
+  --pirate-brown-glass: rgba(75, 34, 20, 0.44);
   --pirate-gold: #edb000;
   --pirate-gold-light: #ffe4a7;
   --pirate-blue: #00136d;
 }
 
-body {
-  background-color: var(--pirate-gold-light);
-  background-image: radial-gradient(circle at top, #fff2cc 0%, #ffe4a7 60%, #f5d080 100%);
-  min-height: 100vh;
+@layer base {
+  html {
+    color-scheme: dark;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: var(--abyss-bg);
+    color: #f4efe6;
+  }
+
+  body {
+    min-height: 100vh;
+    background-color: var(--abyss-bg);
+    background-image:
+      radial-gradient(ellipse 75% 50% at 68% 22%, rgba(237, 176, 0, 0.14), transparent 65%),
+      radial-gradient(ellipse 65% 55% at 25% 75%, rgba(75, 34, 20, 0.34), transparent 70%),
+      linear-gradient(160deg, #090f13 0%, #101c21 52%, #0a1115 100%);
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.font-display {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+}
+
+/* Subtle nautical map watermark */
+.nautical-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: url('/launcher-bg.jpg');
+  background-size: cover;
+  background-position: center;
+  opacity: 0.055;
+  filter: grayscale(40%) contrast(115%);
+  mix-blend-mode: soft-light;
 }

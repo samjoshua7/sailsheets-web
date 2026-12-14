@@ -80,31 +80,45 @@ export default function ServerWakeGate({ children }) {
   const timedOut = elapsedSec >= RETRY_BUTTON_AFTER_SEC;
 
   return (
-    <main className="min-h-screen flex items-center justify-center p-4">
-      <div className="w-full max-w-md rounded-2xl bg-white/95 p-8 text-center shadow-xl border-2 border-[#4B2214] space-y-4">
-        <img
-          src="/app_logo.png"
-          alt="SailSheets logo"
-          className="mx-auto h-20 w-20 rounded-2xl object-contain"
-        />
-        <h1 className="text-2xl font-extrabold text-[#4B2214]">Waking the ship...</h1>
-        <p className="text-sm text-gray-700">
-          Our free-tier server is starting up. This usually takes about a minute.
-        </p>
-        <div className="inline-block rounded-full bg-[#FFE4A7] px-4 py-1.5 text-sm font-bold text-[#4B2214]">
-          Elapsed: {elapsedSec}s
+    <main className="relative z-10 min-h-screen flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-white/15 bg-[#0E181D]/80 p-8 text-center shadow-2xl backdrop-blur-xl space-y-5">
+        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-2xl border border-[#EDB000]/30 bg-[#4B2214]/40 shadow-inner">
+          <img
+            src="/app_logo.png"
+            alt="SailSheets logo"
+            className="h-14 w-14 object-contain"
+          />
         </div>
+
+        <div className="space-y-2">
+          <p className="font-mono-tech text-[11px] uppercase tracking-[0.2em] text-[#EDB000]">
+            HARBOR // COLD START
+          </p>
+          <h1 className="font-display text-2xl font-light tracking-tight text-white">
+            Waking the ship...
+          </h1>
+          <p className="text-sm text-white/65">
+            Our free-tier server is spinning up. This usually takes about a minute.
+          </p>
+        </div>
+
+        <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-1.5 font-mono-tech text-xs text-[#FFE4A7]">
+          <span className="h-2 w-2 rounded-full bg-[#EDB000] animate-pulse" />
+          ELAPSED: {elapsedSec}S
+        </div>
+
         {timedOut && (
-          <div className="pt-2 space-y-2">
-            <p className="text-xs text-red-700">
-              Taking longer than expected. You can try pinging the server again.
+          <div className="pt-2 space-y-3 border-t border-white/10">
+            <p className="text-xs text-red-300">
+              Taking longer than expected. You can manually ping the server again.
             </p>
             <button
               type="button"
               onClick={handleManualRetry}
-              className="rounded-lg bg-[#4B2214] px-5 py-2 text-sm font-bold text-white hover:bg-[#3a1a0f] cursor-pointer"
+              className="inline-flex items-stretch overflow-hidden rounded-lg bg-[#FFE4A7] text-[#1A0E0A] font-mono-tech text-xs font-bold uppercase tracking-wider hover:bg-[#EDB000] transition cursor-pointer"
             >
-              Retry
+              <span className="px-4 py-2.5">Retry</span>
+              <span className="border-l border-[#1A0E0A]/20 px-3 py-2.5">&rarr;</span>
             </button>
           </div>
         )}
